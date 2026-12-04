@@ -399,40 +399,43 @@ class _MapsScreenState extends State<MapsScreen> {
                 top: 12,
                 left: 12,
                 right: 12,
-                child: Column(
-                  children: [
-                    if (_loading)
-                      const Card(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                child: SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      if (_loading)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 12),
-                              Text('Locating GPS position...'),
-                            ],
+                                SizedBox(width: 12),
+                                Text('Locating GPS position...'),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    if (_error != null)
-                      Card(
-                        color: const Color(0xFFFFEBEE),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(_error!),
+                      if (_error != null)
+                        Card(
+                          color: const Color(0xFFFFEBEE),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(_error!),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
@@ -441,59 +444,62 @@ class _MapsScreenState extends State<MapsScreen> {
                 left: 12,
                 right: 12,
                 bottom: 12,
-                child: Card(
-                  elevation: 4,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _placing == null
-                              ? 'Select a place pin, then tap the map or use "Pin Here":'
-                              : 'Tap anywhere on the map to set location for $_placing',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final e in _placeStyles.entries) ...[
-                              ChoiceChip(
-                                avatar: Icon(
-                                  e.value.icon,
-                                  size: 18,
-                                  color: e.value.color,
-                                ),
-                                label: Text(e.key),
-                                selected: _placing == e.key,
-                                selectedColor: AppColors.blush,
-                                onSelected: (selected) {
-                                  setState(() {
-                                    _placing = selected ? e.key : null;
-                                  });
-                                },
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (_placing != null) ...[
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => _pinCurrentLocation(_placing!),
-                              icon: const Icon(Icons.my_location),
-                              label: Text('Pin My Location as $_placing'),
+                child: SafeArea(
+                  top: false,
+                  child: Card(
+                    elevation: 4,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _placing == null
+                                ? 'Select a place pin, then tap the map or use "Pin Here":'
+                                : 'Tap anywhere on the map to set location for $_placing',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final e in _placeStyles.entries) ...[
+                                ChoiceChip(
+                                  avatar: Icon(
+                                    e.value.icon,
+                                    size: 18,
+                                    color: e.value.color,
+                                  ),
+                                  label: Text(e.key),
+                                  selected: _placing == e.key,
+                                  selectedColor: AppColors.blush,
+                                  onSelected: (selected) {
+                                    setState(() {
+                                      _placing = selected ? e.key : null;
+                                    });
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (_placing != null) ...[
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () => _pinCurrentLocation(_placing!),
+                                icon: const Icon(Icons.my_location),
+                                label: Text('Pin My Location as $_placing'),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
