@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/cloud_task.dart';
+import '../models/place.dart';
 
 /// App-wide state, saved on the device with shared_preferences.
 class AppState extends ChangeNotifier {
@@ -20,6 +21,7 @@ class AppState extends ChangeNotifier {
   DateTime? lastSync;
   List<CloudTask> tasks = [];
   final Map<String, String> contacts = {};
+  final Map<String, Place> places = {};
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -37,6 +39,16 @@ class AppState extends ChangeNotifier {
     for (final key in contactKeys) {
       contacts[key] = _prefs.getString('contact_$key') ?? '';
     }
+
+    final rawPlaces = _prefs.getString('pinned_places');
+    if (rawPlaces != null) {
+      try {
+        final map = jsonDecode(rawPlaces) as Map<String, dynamic>;
+        map.forEach((key, val) {
+          places[key] = Place.fromJson(val as Map<String, dynamic>);
+        });
+      } catch (_) {}
+    }
   }
 
   DateTime? _readDate(String key) {
@@ -48,6 +60,23 @@ class AppState extends ChangeNotifier {
   Future<void> setContact(String key, String value) async {
     contacts[key] = value.trim();
     await _prefs.setString('contact_$key', contacts[key]!);
+    notifyListeners();
+  }
+
+  // ---- Places (Home, Work, School) ----
+  Future<void> setPlace(String name, double lat, double lng) async {
+    places[name] = Place(name: name, lat: lat, lng: lng);
+    await _savePlaces();
+  }
+
+  Future<void> removePlace(String name) async {
+    places.remove(name);
+    await _savePlaces();
+  }
+
+  Future<void> _savePlaces() async {
+    final map = places.map((k, v) => MapEntry(k, v.toJson()));
+    await _prefs.setString('pinned_places', jsonEncode(map));
     notifyListeners();
   }
 
