@@ -6,6 +6,13 @@ import 'package:http/http.dart' as http;
 
 import '../models/cloud_task.dart';
 
+class SyncResult {
+  final bool isFirebase;
+  final String message;
+
+  const SyncResult({required this.isFirebase, required this.message});
+}
+
 /// Cloud sync service for tasks with Firebase Firestore integration
 /// and fallback REST API sync.
 class CloudService {
@@ -13,8 +20,8 @@ class CloudService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Syncs tasks to Firebase Firestore (`tasks` collection).
-  /// Falls back to HTTP REST endpoint if Firebase Firestore is unavailable.
-  static Future<void> syncTasks(List<CloudTask> tasks) async {
+  /// Returns a [SyncResult] detailing whether Firebase or REST fallback was used.
+  static Future<SyncResult> syncTasks(List<CloudTask> tasks) async {
     try {
       final batch = _firestore.batch();
       final collection = _firestore.collection('tasks');
@@ -26,9 +33,26 @@ class CloudService {
 
       await batch.commit().timeout(const Duration(seconds: 15));
       debugPrint('Synced ${tasks.length} tasks to Firebase Firestore.');
+      return SyncResult(
+        isFirebase: true,
+        message: 'Tasks synced to Firebase Firestore!',
+      );
     } catch (e) {
-      debugPrint('Firestore sync error ($e). Using REST fallback...');
-      await _syncToRestApi(tasks);
+      debugPrint('Firestore sync failed ($e). Using REST fallback...');
+      String reason = e.toString();
+      if (e is FirebaseException) {
+        reason = '[${e.code}] ${e.message}';
+      }
+
+      try {
+        await _syncToRestApi(tasks);
+        return SyncResult(
+          isFirebase: false,
+          message: 'Firebase unavailable ($reason). Synced via REST fallback.',
+        );
+      } catch (restError) {
+        throw Exception('Firebase: $reason | REST: $restError');
+      }
     }
   }
 

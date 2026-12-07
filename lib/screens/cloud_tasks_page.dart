@@ -36,11 +36,16 @@ class _CloudTasksPageState extends State<CloudTasksPage> {
     }
     setState(() => _syncing = true);
     try {
-      await CloudService.syncTasks(state.tasks);
+      final result = await CloudService.syncTasks(state.tasks);
       await state.markAllSynced();
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Tasks synced to cloud.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor: result.isFirebase ? Colors.green.shade700 : Colors.orange.shade800,
+          duration: const Duration(seconds: 4),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
